@@ -48,4 +48,5 @@ class PageProblems:
     def _check_console_message(self, message: ConsoleMessage):
         # The browser also logs every failed response; we already have those.
         if message.type == "error" and not message.text.startswith("Failed to load resource"):
-            self.to_report.append(f"Console error: {message.text}")
+            source = urlparse(message.location["url"]).hostname or "unknown source"
+            self.to_report.append(f"Console error from {source}: {message.text}")
