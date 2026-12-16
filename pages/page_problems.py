@@ -46,7 +46,9 @@ class PageProblems:
         problems.append(f"JavaScript error: {error.message} ({script[0] if script else 'unknown script'})")
 
     def _check_console_message(self, message: ConsoleMessage):
-        # The browser also logs every failed response; we already have those.
-        if message.type == "error" and not message.text.startswith("Failed to load resource"):
-            source = urlparse(message.location["url"]).hostname or "unknown source"
-            self.to_report.append(f"Console error from {source}: {message.text}")
+        # The browser also logs every 4xx and 5xx response; we already have those.
+        # A request that got no answer at all is only logged here, so we keep it.
+        already_listed = message.text.startswith("Failed to load resource: the server responded")
+        if message.type == "error" and not already_listed:
+            source = message.location["url"] or "unknown source"
+            self.to_report.append(f"Console error: {message.text} ({source})")
