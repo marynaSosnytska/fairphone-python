@@ -1,3 +1,5 @@
+"""Weekly check: public pages load without problems that customers would notice."""
+
 from pathlib import Path
 
 import pytest
@@ -30,6 +32,11 @@ def summary():
 
 @pytest.mark.parametrize("path", PAGES)
 def test_public_page(page, base_url, lang, cookie_choice, summary, path):
+    """Opens one page and fails if it has a problem customers will notice.
+
+    pytest runs this once for every address in PAGES. Smaller problems only go
+    into the summary.
+    """
     page.context.add_cookies(cookie_choice)
     problems = PageProblems(page, base_url)
     try:

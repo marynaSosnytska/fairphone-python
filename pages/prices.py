@@ -1,3 +1,5 @@
+"""Helper for comparing prices."""
+
 import re
 
 

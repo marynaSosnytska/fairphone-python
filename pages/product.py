@@ -1,28 +1,41 @@
+"""The pages between the shop menu and the cart: phone list, product page, configurator."""
+
 import re
 
 from playwright.sync_api import Page, expect
 
 
 class SmartphonesPage:
+    """The page that lists all phones."""
+
     def __init__(self, page: Page):
+        """Describes where the list of phones is."""
         self.main_content = page.get_by_role("main")
 
     def open_phone(self, slug: str):
+        """Opens a phone's product page. The slug is the last part of its address."""
         self.main_content.locator(f"a[href$='/{slug}']").first.click()
 
 
 class ProductPage:
+    """The page that presents one phone."""
+
     def __init__(self, page: Page):
+        """Describes where the buy button is."""
         self.page = page
         self.buy_button = page.locator(".f_pdp_configurator_hero a[href*='/configure/']")
 
     def open_configurator(self):
+        """Clicks the buy button and waits until the shop has answered which options are available."""
         with self.page.expect_response("**/availability"):
             self.buy_button.click()
 
 
 class ConfiguratorPage:
+    """The page where a customer chooses the phone's options, such as its color."""
+
     def __init__(self, page: Page):
+        """Describes where the name, price, colors and "Add to cart" button are."""
         self.name = page.locator(".f_product_title_name").filter(visible=True).first
         self.price = page.locator("#cfg_price")
         self.other_available_colors = page.locator(
@@ -43,4 +56,5 @@ class ConfiguratorPage:
         return color_name
 
     def add_to_cart(self):
+        """Adds the phone with the chosen options to the cart."""
         self.add_to_cart_button.click()

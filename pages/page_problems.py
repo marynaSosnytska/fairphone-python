@@ -1,3 +1,5 @@
+"""Records errors while a page loads, for the weekly page check."""
+
 import re
 from urllib.parse import urlparse
 
@@ -12,6 +14,7 @@ class PageProblems:
     """
 
     def __init__(self, page: Page, base_url: str):
+        """Starts listening. Create this before opening the page, or early problems are missed."""
         self.page = page
         self.shop_host = urlparse(base_url).hostname
         self.must_fix: list[str] = []
@@ -21,9 +24,11 @@ class PageProblems:
         page.on("console", self._check_console_message)
 
     def _is_from_shop(self, url: str) -> bool:
+        """Tells whether an address belongs to the shop itself and not to a third party."""
         return urlparse(url).hostname == self.shop_host
 
     def _check_response(self, response: Response):
+        """Sorts every answer with an error status (400 or above) into one of the two lists."""
         if response.status < 400:
             return
         is_the_page_itself = (
@@ -39,6 +44,7 @@ class PageProblems:
         problems.append(f"HTTP {response.status}: {response.url}")
 
     def _check_uncaught_error(self, error: Error):
+        """Sorts a JavaScript crash by whose script caused it: the shop's or someone else's."""
         # The first address in the stack is the script that broke.
         script = re.search(r"https?://[^\s):]+", error.stack or "")
         from_shop = script is not None and self._is_from_shop(script[0])
@@ -46,6 +52,7 @@ class PageProblems:
         problems.append(f"JavaScript error: {error.message} ({script[0] if script else 'unknown script'})")
 
     def _check_console_message(self, message: ConsoleMessage):
+        """Reports error messages from the browser console that aren't listed yet."""
         # The browser also logs every 4xx and 5xx response; we already have those.
         # A request that got no answer at all is only logged here, so we keep it.
         already_listed = message.text.startswith("Failed to load resource: the server responded")

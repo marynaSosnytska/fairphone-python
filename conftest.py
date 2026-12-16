@@ -1,3 +1,7 @@
+"""Shared setup for all tests. pytest loads this file by itself and gives the
+fixtures below to every test that names them as a parameter.
+"""
+
 import os
 
 import pytest
@@ -6,6 +10,7 @@ from pages.home import HomePage
 
 
 def pytest_addoption(parser):
+    """Adds our own command-line options, --lang and --country. pytest calls this at startup."""
     parser.addoption(
         "--lang",
         default=os.getenv("SHOP_LANG") or "en",
@@ -21,16 +26,19 @@ def pytest_addoption(parser):
 
 @pytest.fixture(scope="session")
 def lang(pytestconfig):
+    """The shop language for this run, such as "en"."""
     return pytestconfig.getoption("--lang")
 
 
 @pytest.fixture(scope="session")
 def country(pytestconfig):
+    """The country to ship to for this run, such as "NL"."""
     return pytestconfig.getoption("--country")
 
 
 @pytest.fixture(scope="session")
 def browser_context_args(browser_context_args):
+    """Settings for every browser window the tests open: English, Amsterdam time."""
     # The cookie banner follows the browser's language, not the shop's,
     # and we find it by its English title. So the browser stays in English.
     return {
