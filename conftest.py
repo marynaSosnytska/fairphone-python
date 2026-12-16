@@ -41,18 +41,22 @@ def browser_context_args(browser_context_args):
 
 
 @pytest.fixture(scope="session")
-def cookie_choice(browser, browser_context_args, lang):
+def cookie_choice(browser, browser_context_args, base_url, lang):
     """Answers the cookie banner once per browser, like a visitor, and keeps the choice.
 
-    In the US the shop reloads the page after the answer. Doing this before
-    the tests means no test is interrupted by that reload.
+    The banner depends on the visitor's location: some US states get another
+    version, some get none. GitHub's machines can be anywhere, so we ask the
+    cookie tool for the Dutch banner with its own preview setting.
     """
     context = browser.new_context(**browser_context_args)
+    context.add_cookies([{"name": "dg_preview_location", "value": "NL", "url": base_url}])
     home = HomePage(context.new_page())
     home.open(lang)
     home.decline_optional_cookies()
     # Only the cookie choice: the session cookie would make tests share a cart.
-    cookies = [c for c in context.cookies() if c["name"].startswith("datagrail_consent")]
+    cookies = [
+        c for c in context.cookies() if c["name"].startswith(("datagrail_consent", "dg_preview"))
+    ]
     context.close()
     return cookies
 
