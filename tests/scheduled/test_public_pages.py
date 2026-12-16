@@ -38,7 +38,10 @@ def test_public_page(page, base_url, lang, cookie_choice, summary, path):
     into the summary.
     """
     page.context.add_cookies(cookie_choice)
+    # start listening before the page opens, so no early problem is missed
     problems = PageProblems(page, base_url)
+
+    # open the page and wait until its scripts are running
     try:
         with page.expect_response("**/shopping-context/geoip"):
             page.goto(f"/{lang}{path}")
@@ -46,9 +49,11 @@ def test_public_page(page, base_url, lang, cookie_choice, summary, path):
         problems.must_fix.append("The page did not load completely")
         raise
     finally:
+        # write the findings down even if the page didn't load
         summary.extend(f"- ❌ `{path}`: {problem}" for problem in problems.must_fix)
         summary.extend(f"- ⚠️ `{path}`: {problem}" for problem in problems.to_report)
         if not problems.must_fix and not problems.to_report:
             summary.append(f"- ✅ `{path}`")
 
+    # only problems that customers notice fail the check
     assert not problems.must_fix, f"{path} has problems customers will notice"
