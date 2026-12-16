@@ -1,4 +1,4 @@
-from playwright.sync_api import Page
+from playwright.sync_api import Locator, Page
 
 
 class HomePage:
@@ -33,10 +33,16 @@ class HomePage:
         self.shop_menu_button.hover()
 
     def open_smartphones(self):
-        self.smartphones_link.click()
+        self._follow(self.smartphones_link)
 
     def open_main_link(self, path: str):
-        self.main_navigation.locator(f"a[href$='{path}']").click()
+        self._follow(self.main_navigation.locator(f"a[href$='{path}']"))
+
+    def _follow(self, link: Locator):
+        """Clicks a link and keeps the new page's response, so a test can check its status."""
+        with self.page.expect_navigation(wait_until="commit") as navigation:
+            link.click()
+        self.response = navigation.value
 
     def choose_country(self, country: str):
         self.country_button.click()

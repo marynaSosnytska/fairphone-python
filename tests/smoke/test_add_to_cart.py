@@ -23,6 +23,7 @@ def test_add_phone_to_cart(home_page, page, country):
     name = configurator.name.inner_text()
     price = to_number(configurator.price.inner_text())
     print(f"{name}, {color}: {configurator.price.inner_text()}")
+    assert price > 0, "the phone should have a price"
     configurator.add_to_cart()
 
     cart = CartPage(page)
