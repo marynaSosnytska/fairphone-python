@@ -31,7 +31,12 @@ jobs:
 
       - name: Show the findings on the run page
         if: ${{ !cancelled() }}
-        run: cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          if [ -f report/summary.md ]; then
+            cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No page was checked: the run stopped before the first one. Open the failed step, or the trace in the download." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Upload report and traces
         if: ${{ !cancelled() }}

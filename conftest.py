@@ -49,10 +49,17 @@ def cookie_choice(browser, browser_context_args, base_url, lang):
     cookie tool for the Dutch banner with its own preview setting.
     """
     context = browser.new_context(**browser_context_args)
+    # The plugin only traces the tests' own pages, so this page needs its own trace.
+    context.tracing.start(screenshots=True, snapshots=True)
     context.add_cookies([{"name": "dg_preview_location", "value": "NL", "url": base_url}])
     home = HomePage(context.new_page())
-    home.open(lang)
-    home.decline_optional_cookies()
+    try:
+        home.open(lang)
+        home.decline_optional_cookies()
+    except Exception:
+        trace = f"test-results/cookie-banner-{browser.browser_type.name}/trace.zip"
+        context.tracing.stop(path=trace)
+        raise
     # Only the cookie choice: the session cookie would make tests share a cart.
     cookies = [
         c for c in context.cookies() if c["name"].startswith(("datagrail_consent", "dg_preview"))
