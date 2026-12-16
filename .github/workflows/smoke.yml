@@ -1,0 +1,63 @@
+name: Smoke tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Shop address (empty = live EU shop)
+        required: false
+      lang:
+        description: Shop language
+        type: choice
+        options: [en, nl, de, fr]
+        default: en
+
+permissions:
+  contents: read
+
+# A new push to the same branch or pull request cancels the older run,
+# so we always check the latest changes.
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Only a manual run has a form. Otherwise these are empty and the defaults apply.
+      PYTEST_BASE_URL: ${{ inputs.base_url }}
+      SHOP_LANG: ${{ inputs.lang }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      - name: Install browsers
+        run: playwright install --with-deps chromium webkit
+
+      - name: Run smoke tests
+        run: >
+          pytest tests/smoke
+          --browser chromium --browser webkit
+          --html=report/index.html --self-contained-html
+
+      - name: Upload report and traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-report
+          path: |
+            report/
+            test-results/
+          retention-days: 14
