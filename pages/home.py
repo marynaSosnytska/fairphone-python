@@ -7,7 +7,10 @@ class HomePage:
         self.html = page.locator("html")
         self.main_navigation = page.get_by_role("navigation")
         self.main_content = page.get_by_role("main")
-        self.decline_cookies_button = page.get_by_role("button", name="Decline Optional")
+        self.cookie_banner = page.get_by_role("dialog", name="Cookies Please!")
+        # The button's text depends on the visitor's location: "Decline Optional"
+        # in the Netherlands, "Accept Essentials Only" in the US.
+        self.decline_cookies_button = self.cookie_banner.locator("button.reject_all")
 
     def open(self, lang: str):
         # A language in the address counts as the visitor's choice. Without it
@@ -16,4 +19,4 @@ class HomePage:
 
     def decline_optional_cookies(self):
         self.decline_cookies_button.click()
-        self.decline_cookies_button.wait_for(state="hidden")
+        self.cookie_banner.wait_for(state="hidden")

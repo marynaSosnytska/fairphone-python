@@ -22,7 +22,7 @@ def lang(pytestconfig):
 @pytest.fixture(scope="session")
 def browser_context_args(browser_context_args):
     # The cookie banner follows the browser's language, not the shop's,
-    # so the browser always stays in English.
+    # and we find it by its English title. So the browser stays in English.
     return {
         **browser_context_args,
         "locale": "en-GB",
