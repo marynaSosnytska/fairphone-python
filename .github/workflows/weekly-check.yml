@@ -1,0 +1,44 @@
+name: Weekly page check
+
+on:
+  schedule:
+    - cron: "0 5 * * 1" # Mondays at 05:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      - name: Install browser
+        run: playwright install --with-deps chromium
+
+      - name: Check public pages
+        run: pytest tests/scheduled --html=report/index.html --self-contained-html
+
+      - name: Show the findings on the run page
+        if: ${{ !cancelled() }}
+        run: cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report and traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: weekly-report
+          path: |
+            report/
+            test-results/
+          retention-days: 30
