@@ -30,10 +30,27 @@ def browser_context_args(browser_context_args):
     }
 
 
-@pytest.fixture
-def home_page(page, lang):
-    """The home page as a new visitor sees it after answering the cookie banner."""
-    home = HomePage(page)
+@pytest.fixture(scope="session")
+def cookie_choice(browser, browser_context_args, lang):
+    """Answers the cookie banner once per browser, like a visitor, and keeps the choice.
+
+    In the US the shop reloads the page after the answer. Doing this before
+    the tests means no test is interrupted by that reload.
+    """
+    context = browser.new_context(**browser_context_args)
+    home = HomePage(context.new_page())
     home.open(lang)
     home.decline_optional_cookies()
+    # Only the cookie choice: the session cookie would make tests share a cart.
+    cookies = [c for c in context.cookies() if c["name"].startswith("datagrail_consent")]
+    context.close()
+    return cookies
+
+
+@pytest.fixture
+def home_page(page, lang, cookie_choice):
+    """The home page, ready to use, for a visitor who declined optional cookies."""
+    page.context.add_cookies(cookie_choice)
+    home = HomePage(page)
+    home.open(lang)
     return home

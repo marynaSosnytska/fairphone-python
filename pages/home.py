@@ -19,7 +19,8 @@ class HomePage:
     def open(self, lang: str):
         # A language in the address counts as the visitor's choice. Without it
         # the shop redirects to the language of the visitor's country.
-        self.response = self.page.goto(f"/{lang}")
+        with self.page.expect_response("**/shopping-context/geoip"):
+            self.response = self.page.goto(f"/{lang}")
 
     def decline_optional_cookies(self):
         self.decline_cookies_button.click()
