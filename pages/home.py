@@ -11,6 +11,9 @@ class HomePage:
         self.shop_menu_button = self.main_navigation.locator("a.f_main_link[href$='/']")
         self.shop_menu = page.locator(".f_shop_slide_content")
         self.smartphones_link = self.shop_menu.locator("a[href$='/smartphones']")
+        self.country_button = self.main_navigation.locator(".f_js_open_backdrop")
+        self.country_form = page.locator("form.f_js_language_form")
+        self.country_select = self.country_form.locator("#country_id")
         self.cookie_banner = page.get_by_role("dialog", name="Cookies Please!")
         # The button's text depends on the visitor's location: "Decline Optional"
         # in the Netherlands, "Accept Essentials Only" in the US.
@@ -34,3 +37,10 @@ class HomePage:
 
     def open_main_link(self, path: str):
         self.main_navigation.locator(f"a[href$='{path}']").click()
+
+    def choose_country(self, country: str):
+        self.country_button.click()
+        self.country_form.wait_for()
+        self.country_select.select_option(country)
+        with self.page.expect_response("**/shopping-context/geoip"):
+            self.country_form.locator("button[type=submit]").click()

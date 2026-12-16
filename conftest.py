@@ -12,11 +12,21 @@ def pytest_addoption(parser):
         choices=["en", "nl", "de", "fr"],
         help="Shop language (default: en)",
     )
+    parser.addoption(
+        "--country",
+        default=os.getenv("SHOP_COUNTRY") or "NL",
+        help="Country to ship to, as a two-letter code (default: NL)",
+    )
 
 
 @pytest.fixture(scope="session")
 def lang(pytestconfig):
     return pytestconfig.getoption("--lang")
+
+
+@pytest.fixture(scope="session")
+def country(pytestconfig):
+    return pytestconfig.getoption("--country")
 
 
 @pytest.fixture(scope="session")

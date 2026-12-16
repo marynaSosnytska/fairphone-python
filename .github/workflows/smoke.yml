@@ -14,6 +14,9 @@ on:
         type: choice
         options: [en, nl, de, fr]
         default: en
+      country:
+        description: Country to ship to (two-letter code, empty = NL)
+        required: false
 
 permissions:
   contents: read
@@ -32,6 +35,7 @@ jobs:
       # Only a manual run has a form. Otherwise these are empty and the defaults apply.
       PYTEST_BASE_URL: ${{ inputs.base_url }}
       SHOP_LANG: ${{ inputs.lang }}
+      SHOP_COUNTRY: ${{ inputs.country }}
     steps:
       - uses: actions/checkout@v7
 
